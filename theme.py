@@ -1,9 +1,10 @@
 import re
-from PySide6.QtCore import QObject, Property
+from PySide6.QtCore import QObject, Property, Signal
 from PySide6.QtGui import QColor
 
 
 class Theme(QObject):
+    changed = Signal()
     def __init__(self, parent=None):
         super().__init__(parent)
         self._colors = {"selection": QColor("#3a3a3a"), "muted": QColor("#9a9a9a"), "lighter_background": QColor("#202020")}
@@ -28,23 +29,23 @@ class Theme(QObject):
         except OSError:
             pass
 
-    @Property(QColor)
+    @Property(QColor, notify=changed)
     def accent(self): return self._accent
 
-    @Property(QColor)
+    @Property(QColor, notify=changed)
     def accentForeground(self): return QColor("black") if self._accent.lightness() > 150 else QColor("white")
 
-    @Property(QColor)
+    @Property(QColor, notify=changed)
     def background(self): return self._background
 
-    @Property(QColor)
+    @Property(QColor, notify=changed)
     def foreground(self): return self._foreground
 
-    @Property(bool)
+    @Property(bool, notify=changed)
     def light(self): return self._background.lightness() > 150
 
-    @Property(int)
+    @Property(int, notify=changed)
     def radius(self): return 0
 
-    @Property("QVariantMap")
+    @Property("QVariantMap", notify=changed)
     def colors(self): return self._colors
