@@ -44,6 +44,8 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(folder_for("Medellín", "Antioquia"), "Medellín")
         self.assertEqual(folder_for("Envigado", "Antioquia"), "Envigado")
         self.assertEqual(folder_for("Rionegro", "Antioquia"), "Antioquia")
+        self.assertEqual(folder_for("Bogotá", "Cundinamarca"), "Colombia")
+        self.assertEqual(folder_for("Barranquilla", "Atlántico"), "Colombia")
 
     def test_names_are_normalized(self):
         self.assertEqual(clean_name("  ESTRELLA   ESTEREO 104.3 FM "), "Estrella Estéreo 104.3 FM")
