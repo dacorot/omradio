@@ -1,0 +1,19 @@
+{
+  "Stations": "Stationer",
+  "Search stations": "Søg stationer",
+  "Add stream": "Tilføj stream",
+  "Station name": "Stationsnavn",
+  "Stream URL (https://…)": "Stream-URL (https://…)",
+  "Could not connect to this stream": "Kunne ikke oprette forbindelse til streamen",
+  "Now playing": "Afspiller nu",
+  "Ready to play": "Klar til afspilning",
+  "Play": "Afspil",
+  "Pause": "Pause",
+  "Volume": "Lydstyrke",
+  "Play or pause": "Afspil eller sæt på pause",
+  "Choose a station": "Vælg en station",
+  "Play selected station": "Afspil valgt station",
+  "Add a stream": "Tilføj en stream",
+  "Quit": "Afslut",
+  "Show or hide the shortcuts": "Vis eller skjul genvejene"
+}
