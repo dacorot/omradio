@@ -24,7 +24,7 @@ ApplicationWindow {
     readonly property var folders: {
         var result = [qsTr("Favorites")]
         for (var i = 0; i < backend.stations.length; i++) {
-            var city = backend.stations[i].city
+            var city = backend.stations[i].folder
             if (result.indexOf(city) < 0)
                 result.push(city)
         }
@@ -95,10 +95,10 @@ ApplicationWindow {
                         spacing: 4
                         currentIndex: search.text === "" ? backend.selectedIndex : 0
                         model: backend.stations.map(function(station, index) {
-                            return { name: station.name, tag: station.tag, city: station.city, favorite: station.favorite, originalIndex: index }
+                            return { name: station.name, tag: station.tag, city: station.city, folder: station.folder, favorite: station.favorite, originalIndex: index }
                         }).filter(function(station) {
                             var needle = search.text.trim().toLowerCase()
-                            var inFolder = win.selectedFolder === qsTr("Favorites") ? station.favorite : station.city === win.selectedFolder
+                            var inFolder = win.selectedFolder === qsTr("Favorites") ? station.favorite : station.folder === win.selectedFolder
                             return inFolder && (needle === "" || station.name.toLowerCase().indexOf(needle) >= 0 || station.tag.toLowerCase().indexOf(needle) >= 0)
                         })
                         delegate: Rectangle {
