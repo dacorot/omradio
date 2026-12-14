@@ -42,7 +42,8 @@ class BackendTests(unittest.TestCase):
 
     def test_antioquia_folder_keeps_valle_cities_separate(self):
         self.assertEqual(folder_for("Medellín", "Antioquia"), "Medellín")
-        self.assertEqual(folder_for("Envigado", "Antioquia"), "Envigado")
+        self.assertEqual(folder_for("Envigado", "Antioquia"), "Medellín")
+        self.assertEqual(folder_for("Caldas", "Antioquia"), "Medellín")
         self.assertEqual(folder_for("Rionegro", "Antioquia"), "Antioquia")
         self.assertEqual(folder_for("Bogotá", "Cundinamarca"), "Colombia")
         self.assertEqual(folder_for("Barranquilla", "Atlántico"), "Colombia")
