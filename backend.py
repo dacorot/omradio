@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -8,8 +9,21 @@ from PySide6.QtCore import QObject, Property, QUrl, Signal, Slot
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 
-def make_station(name, url, tag, city, favorite=False):
-    return {"name": name, "url": url, "tag": tag, "city": city, "favorite": favorite}
+VALLE_DE_ABURRA = {"medellin", "bello", "barbosa", "girardota", "copacabana", "envigado", "itagui", "sabaneta", "la estrella", "caldas"}
+
+
+def normalized(value):
+    return "".join(character for character in unicodedata.normalize("NFD", value.casefold()) if unicodedata.category(character) != "Mn")
+
+
+def folder_for(city, department):
+    if normalized(department) == "antioquia" and normalized(city) not in VALLE_DE_ABURRA:
+        return "Antioquia"
+    return city
+
+
+def make_station(name, url, tag, city, favorite=False, folder=None):
+    return {"name": name, "url": url, "tag": tag, "city": city, "folder": folder or city, "favorite": favorite}
 
 
 class Backend(QObject):
@@ -27,7 +41,7 @@ class Backend(QObject):
         self._favorites_path = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "omradio" / "favorites.json"
         self._favorite_urls = self._load_favorites()
         self._stations = [
-            make_station("Estrella Estéreo 104.3", "http://audio.estrellacolombia.com:8006/", "104.3 FM", "Medellín"),
+            make_station("Estrella Estéreo 104.3", "http://audio.estrellacolombia.com:8006/", "104.3 FM", "Medellín", folder="Medellín"),
             make_station("Radio Paradise", "https://stream.radioparadise.com/mp3-192", "Eclectic mix", "Internacional"),
             make_station("Groove Salad", "https://ice1.somafm.com/groovesalad-128-mp3", "SomaFM · chill", "Internacional"),
             make_station("Secret Agent", "https://ice1.somafm.com/secretagent-128-mp3", "SomaFM · downtempo", "Internacional"),
@@ -93,7 +107,7 @@ class Backend(QObject):
         name = name.strip()
         if not name or not url.isValid() or not url.scheme():
             return
-        self._stations.append(make_station(name, url.toString(), "Custom stream", "Personalizadas"))
+        self._stations.append(make_station(name, url.toString(), "Custom stream", "Personalizadas", folder="Personalizadas"))
         self._sort_stations()
         self.stationsChanged.emit()
 
@@ -134,10 +148,11 @@ class Backend(QObject):
                     if not name or not stream or any(station["url"] == stream for station in self._stations):
                         continue
                     city = (item.get("city") or item.get("state") or "Colombia").strip()
+                    department = (item.get("state") or "").strip()
                     if stream in self._remote_seen:
                         continue
                     self._remote_seen.add(stream)
-                    self._stations.append(make_station(name, stream, "Radio Browser", city, stream in self._favorite_urls))
+                    self._stations.append(make_station(name, stream, "Radio Browser", city, stream in self._favorite_urls, folder_for(city, department)))
             except (ValueError, TypeError):
                 pass
         reply.deleteLater()
