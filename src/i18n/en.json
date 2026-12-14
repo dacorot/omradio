@@ -1,0 +1,19 @@
+{
+  "Stations": "Stations",
+  "Search stations": "Search stations",
+  "Add stream": "Add stream",
+  "Station name": "Station name",
+  "Stream URL (https://…)": "Stream URL (https://…)",
+  "Could not connect to this stream": "Could not connect to this stream",
+  "Now playing": "Now playing",
+  "Ready to play": "Ready to play",
+  "Play": "Play",
+  "Pause": "Pause",
+  "Volume": "Volume",
+  "Play or pause": "Play or pause",
+  "Choose a station": "Choose a station",
+  "Play selected station": "Play selected station",
+  "Add a stream": "Add a stream",
+  "Quit": "Quit",
+  "Show or hide the shortcuts": "Show or hide the shortcuts"
+}
