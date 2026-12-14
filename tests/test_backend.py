@@ -4,7 +4,7 @@ import unittest
 
 from PySide6.QtCore import QCoreApplication, QUrl
 
-from backend import Backend
+from backend import Backend, folder_for
 
 
 class BackendTests(unittest.TestCase):
@@ -39,6 +39,11 @@ class BackendTests(unittest.TestCase):
         before = len(backend.stations)
         backend.addStation("Mi emisora", QUrl("https://example.com/radio.mp3"))
         self.assertEqual(len(backend.stations), before + 1)
+
+    def test_antioquia_folder_keeps_valle_cities_separate(self):
+        self.assertEqual(folder_for("Medellín", "Antioquia"), "Medellín")
+        self.assertEqual(folder_for("Envigado", "Antioquia"), "Envigado")
+        self.assertEqual(folder_for("Rionegro", "Antioquia"), "Antioquia")
 
 
 if __name__ == "__main__":
