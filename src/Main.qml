@@ -21,10 +21,11 @@ ApplicationWindow {
 
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
     property string selectedFolder: "Medellín"
+    readonly property string favoritesFolder: "__favorites__"
     property bool playWhenReady: false
     property var player: playerLoader.item
     readonly property var folders: {
-        var result = [qsTr("Favorites")]
+        var result = []
         for (let i = 0; i < backend.stations.length; i++) {
             const city = backend.stations[i].folder
             if (result.indexOf(city) < 0)
@@ -92,6 +93,13 @@ ApplicationWindow {
                         placeholderText: qsTr("Search stations")
                         selectByMouse: true
                     }
+                    Button {
+                        Layout.fillWidth: true
+                        text: qsTr("Favorites")
+                        highlighted: win.selectedFolder === win.favoritesFolder
+                        Material.roundedScale: theme.radius
+                        onClicked: win.selectedFolder = win.favoritesFolder
+                    }
                     Label { text: qsTr("Folders"); color: theme.accent; font.bold: true }
                     ComboBox {
                         id: folderPicker
@@ -113,8 +121,20 @@ ApplicationWindow {
                             return { name: station.name, tag: station.tag, city: station.city, folder: station.folder, favorite: station.favorite, originalIndex: index }
                         }).filter(function(station) {
                             var needle = search.text.trim().toLowerCase()
-                            var inFolder = win.selectedFolder === qsTr("Favorites") ? station.favorite : station.folder === win.selectedFolder
+                            var inFolder = win.selectedFolder === win.favoritesFolder ? station.favorite : station.folder === win.selectedFolder
                             return inFolder && (needle === "" || station.name.toLowerCase().indexOf(needle) >= 0 || station.tag.toLowerCase().indexOf(needle) >= 0)
+                        }).sort(function(left, right) {
+                            var needle = search.text.trim().toLowerCase()
+                            function rank(station) {
+                                if (needle === "") return 0
+                                var name = station.name.toLowerCase()
+                                if (name === needle) return 0
+                                if (name.indexOf(needle) === 0) return 1
+                                if (name.indexOf(needle) >= 0) return 2
+                                return 3
+                            }
+                            var difference = rank(left) - rank(right)
+                            return difference !== 0 ? difference : left.name.localeCompare(right.name)
                         })
                         delegate: Rectangle {
                             required property int index
