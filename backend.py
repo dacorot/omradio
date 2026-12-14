@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unicodedata
+import re
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -10,10 +11,25 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 
 
 VALLE_DE_ABURRA = {"medellin", "bello", "barbosa", "girardota", "copacabana", "envigado", "itagui", "sabaneta", "la estrella", "caldas"}
+ALLOWED_CITIES = {"bogota", "barranquilla"} | VALLE_DE_ABURRA
 
 
 def normalized(value):
     return "".join(character for character in unicodedata.normalize("NFD", value.casefold()) if unicodedata.category(character) != "Mn")
+
+
+def clean_name(value):
+    name = re.sub(r"\s+", " ", str(value or "")).strip(" -–—")
+    if name.isupper() or name.islower():
+        name = name.title()
+    replacements = {"Fm": "FM", "Am": "AM", "Hd": "HD", "Medellin": "Medellín", "Bogota": "Bogotá", "Estereo": "Estéreo"}
+    for old, new in replacements.items():
+        name = re.sub(rf"\b{old}\b", new, name, flags=re.IGNORECASE)
+    return name
+
+
+def name_key(value):
+    return re.sub(r"[^a-z0-9]", "", normalized(value))
 
 
 def folder_for(city, department):
@@ -23,7 +39,7 @@ def folder_for(city, department):
 
 
 def make_station(name, url, tag, city, favorite=False, folder=None):
-    return {"name": name, "url": url, "tag": tag, "city": city, "folder": folder or city, "favorite": favorite}
+    return {"name": clean_name(name), "url": url, "tag": tag, "city": city, "folder": folder or city, "favorite": favorite}
 
 
 class Backend(QObject):
@@ -74,7 +90,7 @@ class Backend(QObject):
             station["favorite"] = station["url"] in self._favorite_urls
 
     def _sort_stations(self):
-        self._stations.sort(key=lambda station: (station["city"].casefold(), not station["favorite"], station["name"].casefold()))
+        self._stations.sort(key=lambda station: (station["folder"].casefold(), not station["favorite"], station["name"].casefold()))
 
     @Property("QVariantList", notify=stationsChanged)
     def stations(self):
@@ -143,16 +159,24 @@ class Backend(QObject):
         if reply.error() == QNetworkReply.NetworkError.NoError:
             try:
                 for item in json.loads(bytes(reply.readAll())):
-                    name = item.get("name", "").strip()
+                    name = clean_name(item.get("name", ""))
                     stream = (item.get("url_resolved") or item.get("url") or "").strip()
-                    if not name or not stream or any(station["url"] == stream for station in self._stations):
+                    if not name or not stream or any(station["url"] == stream or name_key(station["name"]) == name_key(name) for station in self._stations):
                         continue
                     city = (item.get("city") or item.get("state") or "Colombia").strip()
                     department = (item.get("state") or "").strip()
+                    city_key = normalized(city)
+                    department_key = normalized(department)
+                    if department_key == "antioquia":
+                        folder = folder_for(city, department)
+                    elif city_key in {"bogota", "barranquilla"}:
+                        folder = "Bogotá" if city_key == "bogota" else "Barranquilla"
+                    else:
+                        continue
                     if stream in self._remote_seen:
                         continue
                     self._remote_seen.add(stream)
-                    self._stations.append(make_station(name, stream, "Radio Browser", city, stream in self._favorite_urls, folder_for(city, department)))
+                    self._stations.append(make_station(name, stream, "Radio Browser", city, stream in self._favorite_urls, folder))
             except (ValueError, TypeError):
                 pass
         reply.deleteLater()
