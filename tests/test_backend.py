@@ -4,7 +4,7 @@ import unittest
 
 from PySide6.QtCore import QCoreApplication, QUrl
 
-from backend import Backend, folder_for
+from backend import Backend, clean_name, folder_for
 
 
 class BackendTests(unittest.TestCase):
@@ -44,6 +44,9 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(folder_for("Medellín", "Antioquia"), "Medellín")
         self.assertEqual(folder_for("Envigado", "Antioquia"), "Envigado")
         self.assertEqual(folder_for("Rionegro", "Antioquia"), "Antioquia")
+
+    def test_names_are_normalized(self):
+        self.assertEqual(clean_name("  ESTRELLA   ESTEREO 104.3 FM "), "Estrella Estéreo 104.3 FM")
 
 
 if __name__ == "__main__":
