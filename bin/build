@@ -2,5 +2,4 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cmake -S "$root" -B "$root/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build "$root/build" -j"$(nproc)"
+"$root/.venv/bin/python" -m compileall -q "$root/main.py" "$root/backend.py" "$root/theme.py"
