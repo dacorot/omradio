@@ -11,7 +11,6 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 
 
 VALLE_DE_ABURRA = {"medellin", "bello", "barbosa", "girardota", "copacabana", "envigado", "itagui", "sabaneta", "la estrella", "caldas"}
-ALLOWED_CITIES = {"bogota", "barranquilla"} | VALLE_DE_ABURRA
 
 
 def normalized(value):
@@ -35,6 +34,8 @@ def name_key(value):
 def folder_for(city, department):
     if normalized(department) == "antioquia" and normalized(city) not in VALLE_DE_ABURRA:
         return "Antioquia"
+    if normalized(department) != "antioquia":
+        return "Colombia"
     return city
 
 
@@ -169,10 +170,8 @@ class Backend(QObject):
                     department_key = normalized(department)
                     if department_key == "antioquia":
                         folder = folder_for(city, department)
-                    elif city_key in {"bogota", "barranquilla"}:
-                        folder = "Bogotá" if city_key == "bogota" else "Barranquilla"
                     else:
-                        continue
+                        folder = "Colombia"
                     if stream in self._remote_seen:
                         continue
                     self._remote_seen.add(stream)
