@@ -32,8 +32,8 @@ def name_key(value):
 
 
 def folder_for(city, department):
-    if normalized(department) == "antioquia" and normalized(city) not in VALLE_DE_ABURRA:
-        return "Antioquia"
+    if normalized(department) == "antioquia":
+        return "Medellín" if normalized(city) in VALLE_DE_ABURRA else "Antioquia"
     if normalized(department) != "antioquia":
         return "Colombia"
     return city
