@@ -13,6 +13,12 @@ ApplicationWindow {
     visible: true
     title: "OmRadio"
     color: theme.background
+    font.family: nerdFont.name !== "" ? nerdFont.name : "monospace"
+
+    FontLoader {
+        id: nerdFont
+        source: "file:///usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
+    }
 
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent
