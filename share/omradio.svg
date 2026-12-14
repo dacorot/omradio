@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Symbolic icon: Omarchy's icon theme supplies the current color. -->
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M32 27v25"/>
+    <path d="M22 52h20"/>
+    <path d="M23 22a13 13 0 0 0 0 20"/>
+    <path d="M41 22a13 13 0 0 1 0 20"/>
+    <path d="M15 14a24 24 0 0 0 0 36"/>
+    <path d="M49 14a24 24 0 0 1 0 36"/>
+  </g>
+  <circle cx="32" cy="17" r="5" fill="currentColor"/>
+</svg>
