@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OmRadio
+Comment=Listen to internet radio stations
+Exec=/home/dacorot/.local/bin/omradio %f
+Icon=omradio
+Terminal=false
+Categories=Utility;
+StartupWMClass=omradio
