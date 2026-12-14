@@ -20,6 +20,16 @@ ApplicationWindow {
     Material.foreground: theme.foreground
 
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
+    property string selectedFolder: "Medellín"
+    readonly property var folders: {
+        var result = [qsTr("Favorites")]
+        for (var i = 0; i < backend.stations.length; i++) {
+            var city = backend.stations[i].city
+            if (result.indexOf(city) < 0)
+                result.push(city)
+        }
+        return result
+    }
 
     Shortcut { sequence: "?"; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Q"; onActivated: Qt.quit() }
@@ -67,6 +77,15 @@ ApplicationWindow {
                         placeholderText: qsTr("Search stations")
                         selectByMouse: true
                     }
+                    Label { text: qsTr("Folders"); color: theme.accent; font.bold: true }
+                    ComboBox {
+                        id: folderPicker
+                        Layout.fillWidth: true
+                        model: win.folders
+                        currentIndex: Math.max(0, win.folders.indexOf(win.selectedFolder))
+                        onActivated: win.selectedFolder = currentText
+                        Material.roundedScale: theme.radius
+                    }
                     ListView {
                         id: stationList
                         objectName: "stationList"
@@ -79,24 +98,9 @@ ApplicationWindow {
                             return { name: station.name, tag: station.tag, city: station.city, favorite: station.favorite, originalIndex: index }
                         }).filter(function(station) {
                             var needle = search.text.trim().toLowerCase()
-                            return needle === "" || station.name.toLowerCase().indexOf(needle) >= 0 || station.tag.toLowerCase().indexOf(needle) >= 0
+                            var inFolder = win.selectedFolder === qsTr("Favorites") ? station.favorite : station.city === win.selectedFolder
+                            return inFolder && (needle === "" || station.name.toLowerCase().indexOf(needle) >= 0 || station.tag.toLowerCase().indexOf(needle) >= 0)
                         })
-                        section.property: "city"
-                        section.criteria: ViewSection.FullString
-                        section.delegate: Rectangle {
-                            width: stationList.width
-                            height: 34
-                            color: "transparent"
-                            Label {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                verticalAlignment: Text.AlignVCenter
-                                text: section
-                                color: theme.accent
-                                font.bold: true
-                                font.pixelSize: 12
-                            }
-                        }
                         delegate: Rectangle {
                             required property int index
                             required property var modelData
