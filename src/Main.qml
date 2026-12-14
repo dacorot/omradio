@@ -21,10 +21,12 @@ ApplicationWindow {
 
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
     property string selectedFolder: "Medellín"
+    property bool playWhenReady: false
+    property var player: playerLoader.item
     readonly property var folders: {
         var result = [qsTr("Favorites")]
-        for (var i = 0; i < backend.stations.length; i++) {
-            var city = backend.stations[i].folder
+        for (let i = 0; i < backend.stations.length; i++) {
+            const city = backend.stations[i].folder
             if (result.indexOf(city) < 0)
                 result.push(city)
         }
@@ -33,16 +35,29 @@ ApplicationWindow {
 
     Shortcut { sequence: "?"; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Q"; onActivated: Qt.quit() }
-    Shortcut { sequence: "Space"; onActivated: player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play() }
+    Shortcut { sequence: "Space"; onActivated: player && player.playbackState === MediaPlayer.PlayingState ? player.pause() : win.playStation() }
     Shortcut { sequence: "Down"; onActivated: stationList.incrementCurrentIndex() }
     Shortcut { sequence: "Up"; onActivated: stationList.decrementCurrentIndex() }
-    Shortcut { sequence: "Return"; onActivated: if (stationList.currentIndex >= 0 && stationList.model.length > 0) { backend.selectStation(stationList.model[stationList.currentIndex].originalIndex); player.play() } }
+    Shortcut { sequence: "Return"; onActivated: if (stationList.currentIndex >= 0 && stationList.model.length > 0) { backend.selectStation(stationList.model[stationList.currentIndex].originalIndex); win.playStation() } }
     Shortcut { sequence: "N"; onActivated: addDialog.open() }
 
-    MediaPlayer {
-        id: player
-        source: backend.streamUrl
-        audioOutput: AudioOutput { id: output; volume: volumeSlider.value }
+    function playStation() {
+        playWhenReady = true
+        playerLoader.active = true
+        if (player)
+            player.play()
+    }
+
+    Loader {
+        id: playerLoader
+        active: false
+        sourceComponent: Component {
+            MediaPlayer {
+                source: backend.streamUrl
+                audioOutput: AudioOutput { volume: volumeSlider.value }
+                Component.onCompleted: if (win.playWhenReady) play()
+            }
+        }
     }
 
     // Right-to-left languages mirror the window; the Translator sets the
@@ -114,7 +129,7 @@ ApplicationWindow {
                                 Label { text: modelData.name; font.bold: true; elide: Text.ElideRight; width: parent.width }
                                 Label { text: modelData.tag; color: theme.colors.muted || theme.foreground; font.pixelSize: 12; elide: Text.ElideRight; width: parent.width }
                             }
-                            MouseArea { anchors.fill: parent; onClicked: { stationList.currentIndex = index; backend.selectStation(modelData.originalIndex); player.play() } }
+                            MouseArea { anchors.fill: parent; onClicked: { stationList.currentIndex = index; backend.selectStation(modelData.originalIndex); win.playStation() } }
                             ToolButton {
                                 z: 2
                                 anchors.right: parent.right
@@ -143,14 +158,14 @@ ApplicationWindow {
                     Item { Layout.fillHeight: true }
                     Label { Layout.alignment: Qt.AlignHCenter; text: "◉"; color: theme.accent; font.pixelSize: 72 }
                     Label { Layout.fillWidth: true; text: backend.stationName; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 34; font.bold: true; elide: Text.ElideRight }
-                    Label { Layout.fillWidth: true; text: player.error !== MediaPlayer.NoError ? qsTr("Could not connect to this stream") : (player.playbackState === MediaPlayer.PlayingState ? qsTr("Now playing") : qsTr("Ready to play")); horizontalAlignment: Text.AlignHCenter; color: theme.colors.muted || theme.foreground }
+                    Label { Layout.fillWidth: true; text: !player ? qsTr("Ready to play") : (player.error !== MediaPlayer.NoError ? qsTr("Could not connect to this stream") : (player.playbackState === MediaPlayer.PlayingState ? qsTr("Now playing") : qsTr("Ready to play"))); horizontalAlignment: Text.AlignHCenter; color: theme.colors.muted || theme.foreground }
                     Button {
                         id: playButton
                         Layout.alignment: Qt.AlignHCenter
                         highlighted: true
-                        text: player.playbackState === MediaPlayer.PlayingState ? qsTr("Pause") : qsTr("Play")
+                        text: player && player.playbackState === MediaPlayer.PlayingState ? qsTr("Pause") : qsTr("Play")
                         Material.roundedScale: theme.radius
-                        onClicked: player.playbackState === MediaPlayer.PlayingState ? player.pause() : player.play()
+                        onClicked: player && player.playbackState === MediaPlayer.PlayingState ? player.pause() : win.playStation()
                         contentItem: Label { text: playButton.text; font: playButton.font; color: theme.accentForeground; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     }
                     RowLayout {
